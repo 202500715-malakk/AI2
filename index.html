@@ -1,444 +1,204 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Warehouse Robot Planner</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #0f172a;
-            color: white;
-            line-height: 1.6;
-        }
-
-        header {
-            background: #1e293b;
-            padding: 20px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header h2 {
-            color: #38bdf8;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        nav a:hover {
-            color: #38bdf8;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 90px 20px;
-            background: linear-gradient(135deg, #1e3a8a, #0f172a);
-        }
-
-        .hero h1 {
-            font-size: 45px;
-            margin-bottom: 20px;
-        }
-
-        .hero p {
-            max-width: 750px;
-            margin: auto;
-            color: #cbd5e1;
-            font-size: 18px;
-        }
-
-        .btn {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 12px 25px;
-            background: #38bdf8;
-            color: #0f172a;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-
-        section {
-            padding: 60px 8%;
-        }
-
-        section h2 {
-            text-align: center;
-            color: #38bdf8;
-            margin-bottom: 30px;
-            font-size: 30px;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: #1e293b;
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: #38bdf8;
-        }
-
-        .card h3 {
-            color: #38bdf8;
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            color: #cbd5e1;
-        }
-
-        .algorithms {
-            background: #172554;
-        }
-
-        .warehouse {
-            background: #1e293b;
-            padding: 25px;
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            gap: 5px;
-            max-width: 430px;
-            margin: 20px auto;
-        }
-
-        .cell {
-            aspect-ratio: 1;
-            background: #e2e8f0;
-            border-radius: 4px;
-        }
-
-        .shelf {
-            background: #475569;
-        }
-
-        .station {
-            background: #2563eb;
-        }
-
-        .order {
-            background: #f97316;
-        }
-
-        .robot-a {
-            background: #9333ea;
-            border-radius: 50%;
-        }
-
-        .robot-b {
-            background: #0d9488;
-            border-radius: 50%;
-        }
-
-        .path {
-            background: #60a5fa;
-        }
-
-        .legend {
-            color: #cbd5e1;
-            font-size: 13px;
-            margin-top: 15px;
-        }
-
-        .run {
-            background: #1e293b;
-            text-align: center;
-        }
-
-        .run p {
-            color: #cbd5e1;
-            margin-bottom: 15px;
-        }
-
-        .code {
-            background: #020617;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: left;
-            max-width: 600px;
-            margin: 20px auto;
-            color: #86efac;
-            overflow-x: auto;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            background: #020617;
-            color: #94a3b8;
-        }
-
-        @media (max-width: 600px) {
-            header {
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .hero h1 {
-                font-size: 32px;
-            }
-
-            nav a {
-                margin: 0 6px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warehouse Robot Planner — A*, Local Search &amp; Minimax</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">WRP</div>
+        <div>
+          <h1>Warehouse Robot Planner</h1>
+          <p class="subtitle">A* Manhattan Pathfinding • Local Search Order Optimization • Minimax &amp; Alpha-Beta</p>
+        </div>
+      </div>
 
-    <header>
-        <h2>Warehouse AI</h2>
-
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#algorithms">Algorithms</a>
-            <a href="#simulation">Simulation</a>
-        </nav>
+      <div class="header-actions">
+        <button id="startBtn" class="btn btn-primary">▶ Start Simulation</button>
+        <button id="stepBtn" class="btn btn-secondary">⏭ Step</button>
+        <button id="resetBtn" class="btn btn-ghost">↺ Reset Run</button>
+        <button id="presetBtn" class="btn btn-ghost">🧱 Load Layout</button>
+      </div>
     </header>
 
-    <div class="hero" id="home">
-        <h1>Warehouse Robot Planner</h1>
-
-        <p>
-            An Intelligent Systems Mini Project
-            using Artificial Intelligence Search Algorithms
-            to navigate warehouse environments,
-            avoid obstacles and collect orders efficiently.
-        </p>
-
-        <a class="btn"
-           href="https://github.com/202500715-malakk/AI2"
-           target="_blank">
-            View Project on GitHub
-        </a>
-    </div>
-
-    <section id="about">
-        <h2>About The Project</h2>
-
-        <div class="cards">
-
-            <div class="card">
-                <h3>Warehouse Navigation</h3>
-                <p>
-                    The robot moves through a warehouse
-                    represented as a grid containing
-                    shelves and free paths.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Order Collection</h3>
-                <p>
-                    The robot visits different pickup
-                    locations and returns to the
-                    packing station.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Obstacle Avoidance</h3>
-                <p>
-                    The system avoids shelves and
-                    obstacles while searching for
-                    valid routes.
-                </p>
-            </div>
-
-        </div>
-    </section>
-
-    <section class="algorithms" id="algorithms">
-        <h2>AI Algorithms Used</h2>
-
-        <div class="cards">
-
-            <div class="card">
-                <h3>A* Search</h3>
-                <p>
-                    Finds the shortest path between
-                    two positions using Manhattan
-                    distance as a heuristic.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Hill Climbing</h3>
-                <p>
-                    Optimizes the order visiting
-                    sequence to reduce total
-                    travel distance.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Minimax</h3>
-                <p>
-                    Helps two competing robots
-                    select their next order targets
-                    through decision making.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Alpha-Beta Pruning</h3>
-                <p>
-                    Improves Minimax search by
-                    eliminating unnecessary
-                    branches.
-                </p>
-            </div>
-
-        </div>
-    </section>
-
-    <section id="simulation">
-        <h2>Warehouse Grid Simulation</h2>
-
-        <div class="warehouse">
-            <p>
-                Example of a warehouse environment
-                containing shelves, orders and robots.
-            </p>
-
-            <div class="grid" id="warehouseGrid"></div>
-
-            <div class="legend">
-                🔵 Packing Station |
-                🟠 Orders |
-                ⬛ Shelves |
-                🟣 Robot A |
-                🟢 Robot B
-            </div>
-        </div>
-    </section>
-
-    <section class="run">
-        <h2>How To Run The Project</h2>
-
-        <p>
-            The desktop application is developed
-            using Python and Tkinter.
-        </p>
-
-        <div class="code">
-            main.py<br>
-            warehouse_algorithms.py<br><br>
-            python main.py
+    <main class="main-grid">
+      <section class="card grid-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Warehouse Grid (18 × 18)</h2>
+            <p class="hint">Click or drag to edit cells • Hover any cell to inspect coordinates</p>
+          </div>
+          <div id="coordReadout" class="coord-pill">Cell: (0, 0)</div>
         </div>
 
-        <p>
-            GitHub Pages displays this project
-            information page. Run the actual
-            Tkinter application locally using Python.
-        </p>
+        <div class="toolbar" role="group" aria-label="Grid Editor Tools">
+          <button class="tool-btn active" data-tool="obstacle">
+            <span class="swatch swatch-obstacle"></span> Shelf / Obstacle
+          </button>
+          <button class="tool-btn" data-tool="erase">
+            <span class="swatch swatch-empty"></span> Clear / Walkable
+          </button>
+          <button class="tool-btn" data-tool="order">
+            <span class="swatch swatch-order"></span> Add Order Point
+          </button>
+          <button class="tool-btn" data-tool="station">
+            <span class="swatch swatch-station"></span> Packing Station
+          </button>
+          <button class="tool-btn" data-tool="robot1">
+            <span class="swatch swatch-r1"></span> Robot 1 Start
+          </button>
+          <button class="tool-btn" data-tool="robot2">
+            <span class="swatch swatch-r2"></span> Robot 2 Start
+          </button>
+          <button id="clearOrdersBtn" class="tool-btn tool-danger">🗑 Clear Orders</button>
+        </div>
 
-        <a class="btn"
-           href="https://github.com/202500715-malakk/AI2"
-           target="_blank">
-            Open Source Code
-        </a>
-    </section>
+        <div class="canvas-wrap">
+          <canvas id="warehouseCanvas" width="648" height="648"></canvas>
+        </div>
 
-    <footer>
-        <p>
-            Warehouse Robot Planner |
-            Intelligent Systems Mini Project
-        </p>
-        <p>Developed using Python, Tkinter and AI Algorithms</p>
-    </footer>
+        <div class="legend">
+          <div class="legend-item"><span class="dot dot-station"></span> Packing Station (P)</div>
+          <div class="legend-item"><span class="dot dot-order"></span> Order Pickup (1..N)</div>
+          <div class="legend-item"><span class="dot dot-obstacle"></span> Shelf / Obstacle</div>
+          <div class="legend-item"><span class="dot dot-expanded"></span> Expanded Nodes</div>
+          <div class="legend-item"><span class="dot dot-path1"></span> Robot 1 Path</div>
+          <div class="legend-item"><span class="dot dot-path2"></span> Robot 2 Path</div>
+        </div>
+      </section>
 
-    <script>
-        const grid = document.getElementById("warehouseGrid");
+      <aside class="sidebar">
+        <section class="card">
+          <h2>Planner Settings</h2>
 
-        const rows = 9;
-        const cols = 9;
+          <div class="field-group">
+            <label for="modeSelect">Simulation Mode</label>
+            <select id="modeSelect">
+              <option value="single">Single Robot — Order Optimization</option>
+              <option value="compete">Competitive Mode — 2 Robots (Minimax + α-β)</option>
+            </select>
+          </div>
 
-        const shelves = new Set();
+          <div id="singleAlgoGroup" class="field-group">
+            <label for="orderAlgoSelect">Order Optimization Algorithm</label>
+            <select id="orderAlgoSelect">
+              <option value="hc">Hill Climbing (Steepest / Random Restart)</option>
+              <option value="ga">Genetic Algorithm (Tournament + Crossover)</option>
+            </select>
+          </div>
 
-        [1, 2, 5, 6].forEach(row => {
-            for (let col = 1; col < 8; col++) {
-                if (col !== 3 && col !== 6) {
-                    shelves.add(`${row}-${col}`);
-                }
-            }
-        });
+          <div id="minimaxGroup" class="field-group hidden">
+            <label for="depthSelect">Minimax Search Depth</label>
+            <select id="depthSelect">
+              <option value="2">Depth 2 (Fast)</option>
+              <option value="3" selected>Depth 3 (Balanced)</option>
+              <option value="4">Depth 4 (Deeper)</option>
+            </select>
+          </div>
 
-        const orders = new Set([
-            "0-5", "3-7", "4-1", "7-4", "8-7"
-        ]);
+          <div class="field-group">
+            <label for="speedRange">
+              Animation Speed: <span id="speedValue">90 ms</span>
+            </label>
+            <input id="speedRange" type="range" min="20" max="350" step="10" value="90" />
+          </div>
 
-        const paths = new Set([
-            "7-1", "6-1", "6-2",
-            "6-3", "5-3", "4-3", "3-3"
-        ]);
+          <div class="toggle-row">
+            <label class="checkbox-label">
+              <input id="showExpandedCheck" type="checkbox" checked />
+              Show expanded A* nodes
+            </label>
+          </div>
+        </section>
 
-        for (let row = 0; row < rows; row++) {
+        <section class="card">
+          <h2>Telemetry &amp; Metrics</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total Distance</span>
+              <span id="totalDistanceVal" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Expanded Nodes</span>
+              <span id="expandedNodesVal" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Orders Collected</span>
+              <span id="ordersCollectedVal" class="stat-value">0 / 0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Status</span>
+              <span id="statusVal" class="stat-value status-idle">Ready</span>
+            </div>
+          </div>
 
-            for (let col = 0; col < cols; col++) {
+          <div id="scoreboardBox" class="scoreboard hidden">
+            <div class="score-card r1-card">
+              <span class="score-title">🤖 Robot 1 (MAX)</span>
+              <span id="r1ScoreVal" class="score-num">0 orders</span>
+              <span id="r1DistVal" class="score-sub">Dist: 0</span>
+            </div>
+            <div class="score-card r2-card">
+              <span class="score-title">🦾 Robot 2 (MIN)</span>
+              <span id="r2ScoreVal" class="score-num">0 orders</span>
+              <span id="r2DistVal" class="score-sub">Dist: 0</span>
+            </div>
+          </div>
+          <div id="winnerBanner" class="winner-banner hidden"></div>
+        </section>
 
-                const cell = document.createElement("div");
+        <section id="comparisonCard" class="card">
+          <h2>Route Order Comparison</h2>
+          <p class="small-note">
+            Includes trip from start through all orders and back to Packing Station.
+          </p>
 
-                cell.className = "cell";
+          <div class="comparison-table-wrap">
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Visit Sequence</th>
+                  <th>Distance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Listed Order</strong></td>
+                  <td id="listedSeqCell" class="seq-cell">—</td>
+                  <td id="listedDistCell" class="num-cell">—</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td><strong>Local Search</strong></td>
+                  <td id="optSeqCell" class="seq-cell">—</td>
+                  <td id="optDistCell" class="num-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-                const position = `${row}-${col}`;
+          <div id="savingsBadge" class="savings-badge">
+            Run planner to compare route distance savings.
+          </div>
+        </section>
 
-                if (row === 8 && col === 1) {
-                    cell.classList.add("station");
-                }
+        <section class="card">
+          <h2>Decision Log</h2>
+          <ul id="eventLog" class="event-log">
+            <li>Ready. Edit obstacles/orders or click Start Simulation.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
 
-                else if (row === 2 && col === 3) {
-                    cell.classList.add("robot-a");
-                }
-
-                else if (row === 7 && col === 7) {
-                    cell.classList.add("robot-b");
-                }
-
-                else if (orders.has(position)) {
-                    cell.classList.add("order");
-                }
-
-                else if (shelves.has(position)) {
-                    cell.classList.add("shelf");
-                }
-
-                else if (paths.has(position)) {
-                    cell.classList.add("path");
-                }
-
-                grid.appendChild(cell);
-            }
-        }
-    </script>
-
+  <script src="js/astar.js"></script>
+  <script src="js/optimizer.js"></script>
+  <script src="js/minimax.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
